@@ -62,4 +62,111 @@ const quizQuestions = [
   },
 ];
 
-$(function () {});
+// Quiz State Vars
+let currentQuestionIndex = 0;
+let score = 0;
+let answerDisabled = false;
+
+totalQuestionsSpan.text(quizQuestions.length);
+maxScoreSpan.text(quizQuestions.length);
+
+$(function () {
+  startButton.on("click", startQuiz);
+  restartButton.on("click", restartQuiz);
+});
+
+function startQuiz() {
+  // console.log("Quiz Started");
+  currentQuestionIndex = 0;
+  score = 0;
+  scoreSpan.text("0");
+
+  startScreen.removeClass("active");
+  quizScreen.addClass("active");
+
+  showQuestion();
+}
+
+function showQuestion() {
+  answerDisabled = false;
+  const currentQuestion = quizQuestions[currentQuestionIndex];
+  currentQuestionSpan.text(currentQuestionIndex + 1);
+
+  const progressPercent = (currentQuestionIndex / quizQuestions.length) * 100;
+  progressBar.css("width", progressPercent + "%");
+
+  questionText.text(quizQuestions.question);
+
+  // Question Btns
+  answersContainer.html("");
+
+  currentQuestion.answers.forEach((answer) => {
+    const createBtn = $("<button>").text(answer.text).addClass("answer-btn");
+    $(createBtn).data("correct", answer.correct);
+
+    answersContainer.append(createBtn);
+    createBtn.on("click", selectAnswer);
+  });
+}
+
+function selectAnswer(e) {
+  // console.log($(e.target).data("correct"));
+  if (answerDisabled) return;
+
+  const selectedBtn = e.target;
+  const isCorrect = $(selectedBtn).data("correct");
+  // console.log(isCorrect);
+
+  answersContainer.children().each(function (btn) {
+    if ($(this).data("correct")) {
+      $(this).addClass("correct");
+    } else if (btn === selectedBtn) {
+      $(this).addClass("incorrect");
+    }
+  });
+
+  if (isCorrect) {
+    score++;
+    scoreSpan.text(score);
+  }
+
+  setTimeout(() => {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < quizQuestions.length) {
+      showQuestion();
+    } else {
+      showResults();
+    }
+  }, 1000);
+}
+
+function showResults() {
+  quizScreen.removeClass("active");
+  resultScreen.addClass("active");
+
+  finalScoreSpan.text(score);
+
+  resultMessage.text(showResultMessage());
+}
+
+function showResultMessage() {
+  const percentage = (score / quizQuestions.length) * 100;
+  switch (true) {
+    case percentage === 100:
+      return "Perfect! You're a genius!";
+    case percentage >= 80:
+      return "Great job! You know your stuff!";
+    case percentage >= 60:
+      return "Good effort! Keep learning!";
+    case percentage >= 40:
+      return "Not bad! Try again to improve!";
+    default:
+      return "Keep studying! You'll get better!";
+  }
+}
+
+function restartQuiz() {
+  resultScreen.removeClass("active");
+  quizScreen.addClass("active");
+  startQuiz();
+}
