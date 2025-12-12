@@ -65,7 +65,7 @@ const quizQuestions = [
 // Quiz State Vars
 let currentQuestionIndex = 0;
 let score = 0;
-let answerDisabled = false;
+// let answerDisabled = false;
 
 totalQuestionsSpan.text(quizQuestions.length);
 maxScoreSpan.text(quizQuestions.length);
@@ -78,7 +78,7 @@ $(function () {
 function startQuiz() {
   // console.log("Quiz Started");
   currentQuestionIndex = 0;
-  score = 0;
+  score = 0; //توی ری استارت شدن تاثیر داره
   scoreSpan.text("0");
 
   startScreen.removeClass("active");
@@ -88,14 +88,14 @@ function startQuiz() {
 }
 
 function showQuestion() {
-  answerDisabled = false;
+  // answerDisabled = false;
   const currentQuestion = quizQuestions[currentQuestionIndex];
   currentQuestionSpan.text(currentQuestionIndex + 1);
 
   const progressPercent = (currentQuestionIndex / quizQuestions.length) * 100;
   progressBar.css("width", progressPercent + "%");
 
-  questionText.text(quizQuestions.question);
+  questionText.text(currentQuestion.question);
 
   // Question Btns
   answersContainer.html("");
@@ -111,16 +111,17 @@ function showQuestion() {
 
 function selectAnswer(e) {
   // console.log($(e.target).data("correct"));
-  if (answerDisabled) return;
-
+  // if (answerDisabled) return;
+  // answerDisabled = true;
   const selectedBtn = e.target;
   const isCorrect = $(selectedBtn).data("correct");
   // console.log(isCorrect);
+  // console.log(selectedBtn);
 
-  answersContainer.children().each(function (btn) {
+  answersContainer.children().each(function () {
     if ($(this).data("correct")) {
       $(this).addClass("correct");
-    } else if (btn === selectedBtn) {
+    } else if (this === selectedBtn) {
       $(this).addClass("incorrect");
     }
   });
